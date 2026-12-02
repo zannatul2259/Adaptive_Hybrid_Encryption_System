@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Message Sender</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+
+        .container {
+            width: 60%;
+            margin: 80px auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        textarea:focus {
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 10px #00f2fe;
+        }
+
+        .algos label {
+            display: block;
+            margin: 12px 0;
+            cursor: pointer;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            color: black;
+            cursor: pointer;
+        }
+
+        button:hover {
+            box-shadow: 0 0 20px #00f2fe;
+        }
+
+        .file-btn {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #00f2fe;
+            color: black;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .file-name {
+            margin-top: 8px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .warning {
+            color: #ff5252;
+            margin-top: 10px;
+        }
+
+        .info {
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔐 Secure Message Sender</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <!-- MESSAGE -->
+        <textarea id="msg" name="message" placeholder="Type your message..."></textarea>
+
+        <!-- 🔥 CUSTOM FILE BUTTON -->
+        <div class="file-btn" onclick="document.getElementById('fileInput').click()">
+            📁 Choose File
+        </div>
+
+        <input type="file" id="fileInput" name="file" style="display:none;">
+
+        <div id="fileName" class="file-name"></div>
+
+        <!-- WARNING -->
+        <div id="warning" class="warning"></div>
+
+        <!-- LENGTH -->
+        <div class="info">
+            Length: <span id="len">0</span>
+        </div>
+
+        <!-- ALGORITHM -->
+        <div class="algos">
+
+            <label>
+                <input type="radio" name="algorithm" value="XOR">
+                XOR Encryption ⚡ (Fast)
+            </label>
+
+            <label>
+                <input type="radio" name="algorithm" value="AES">
+                AES Encryption 🔐 (Secure)
+            </label>
+
+            <label>
+                <input type="radio" name="algorithm" value="Adaptive" checked>
+                Adaptive Encryption 🔥 (Smart)
+            </label>
+
+        </div>
+
+        <button type="submit">🚀 Send Secure Message</button>
+    </form>
+
+    <!-- RESULT -->
+    {% if algo %}
+    <div class="result-box">
+        🧠 <b>Selected Algorithm:</b><br><br>
+
+        <span style="color:#00f2fe; font-size:22px;">
+            {{ algo }}
+        </span>
+
+        <div style="margin-top:10px; font-size:14px; color:#aaa;">
+            {% if "XOR" in algo %}
+            ⚡ Fast encryption selected
+            {% elif "AES" in algo %}
+            🔐 Strong encryption selected
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Adaptive Secure Communication System
+    </div>
+</div>
+
+<script>
+let textarea = document.getElementById("msg");
+
+// LENGTH
+textarea.addEventListener("input", function() {
+    document.getElementById("len").innerText = textarea.value.length;
+});
+
+// WARNING
+textarea.addEventListener("input", function() {
+    let text = textarea.value.toLowerCase();
+
+    if (text.includes("password") || text.includes("otp") || text.includes("bank")) {
+        document.getElementById("warning").innerText = "⚠️ Sensitive data detected!";
+    } else {
+        document.getElementById("warning").innerText = "";
+    }
+});
+
+// FILE NAME SHOW
+document.getElementById("fileInput").addEventListener("change", function() {
+    let file = this.files[0];
+    document.getElementById("fileName").innerText = file ? "Selected: " + file.name : "";
+});
+</script>
+
+</body>
+</html>
