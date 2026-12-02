@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Secure Receiver</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    margin:0;
+    color:white;
+}
+
+.container {
+    width:85%;
+    margin:40px auto;
+}
+
+h1 {
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.card {
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:15px;
+    backdrop-filter:blur(10px);
+    transition:0.3s;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+    box-shadow:0 0 20px #00f2fe;
+}
+
+.title {
+    color:#00f2fe;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.big {
+    word-break: break-all;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    max-height: 220px;
+    overflow-y: auto;
+    padding:10px;
+    background: rgba(0,0,0,0.3);
+    border-radius:10px;
+    font-size:14px;
+}
+
+.badge {
+    padding:6px 14px;
+    border-radius:20px;
+    font-weight:bold;
+}
+
+.high {background:#00c853;}
+.medium {background:#ffab00;}
+.low {background:#d50000;}
+
+.bar {
+    background:#444;
+    height:8px;
+    border-radius:5px;
+    margin-top:10px;
+}
+
+.bar-inner {
+    height:8px;
+    background:#00f2fe;
+    border-radius:5px;
+}
+
+.warning {color:#ff5252;}
+.recommend {color:#00e5ff;}
+
+button {
+    margin-top:10px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#00f2fe;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.history {margin-top:30px;}
+.footer {text-align:center; margin-top:30px; color:#aaa;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Smart Secure Receiver (Premium)</h1>
+
+<div class="grid">
+
+<!-- Encrypted -->
+<div class="card">
+<div class="title">Encrypted Text</div>
+<div class="big">{{ data.encrypted_text or "No Data Yet" }}</div>
+</div>
+
+<!-- Algorithm -->
+<div class="card">
+<div class="title">Algorithm</div>
+<div>{{ data.algorithm or "-" }}</div>
+
+<div style="margin-top:10px; color:#00e5ff;">
+{% if data.algorithm and "Adaptive" in data.algorithm %}
+🧠 Adaptive System Active <br>
+
+{% if "AES" in data.algorithm and data.chaotic %}
+🔐 Sensitive → AES + Chaotic
+{% elif "AES" in data.algorithm %}
+🔐 Long → AES
+{% elif "XOR" in data.algorithm %}
+⚡ Short → XOR
+{% endif %}
+
+{% else %}
+⚙️ Manual Mode
+{% endif %}
+</div>
+</div>
+
+<!-- Decrypted -->
+<div class="card">
+<div class="title">Decrypted Text</div>
+
+<div id="plainText"
+{% if data.tampered %}
+style="color:#ff5252; font-weight:bold;"
+{% endif %}>
+{{ data.plain_text or "Waiting..." }}
+</div>
+
+<button onclick="copyText()">Copy</button>
+
+{% if data.tampered %}
+<div class="warning">🚨 Data Tampered</div>
+{% endif %}
+
+{% if data.is_file %}
+<div class="recommend">📁 {{ data.file }}</div>
+
+<a href="/download/{{ data.file }}">
+    <button>⬇ Download</button>
+</a>
+{% endif %}
+</div>
+
+<!-- 🔥 NEW: INTEGRITY CHECK (JUST ADDED) -->
+<div class="card">
+<div class="title">Integrity Check</div>
+
+<b>Status:</b> {{ data.integrity }}
+
+{% if data.tampered %}
+<div class="warning">❌ Integrity Compromised</div>
+{% else %}
+<div class="recommend">✔ Integrity Verified</div>
+{% endif %}
+
+</div>
+
+<!-- Security -->
+<div class="card">
+<div class="title">Security</div>
+
+<span class="badge 
+{% if 'High' in data.security %}high
+{% elif 'Medium' in data.security %}medium
+{% else %}low{% endif %}">
+{{ data.security }}
+</span>
+
+{% if data.type == "Sensitive 🔐" and "AES" not in data.algorithm %}
+<div class="warning">⚠ Weak encryption</div>
+<div class="recommend">💡 Use AES + Chaotic</div>
+{% endif %}
+
+{% if data.chaotic %}
+<div class="recommend">🔥 Chaotic Key Enabled</div>
+{% endif %}
+</div>
+
+<!-- Info -->
+<div class="card">
+<div class="title">Message Info</div>
+Length: {{ data.plain_text|length if data.plain_text else 0 }} <br>
+Type: {{ data.type }} <br>
+Size: {{ data.size }}
+</div>
+
+<!-- Performance -->
+<div class="card">
+<div class="title">Performance</div>
+Time: {{ data.time_taken }} sec <br>
+Efficiency: {{ data.efficiency }}
+
+<div class="bar">
+<div class="bar-inner" style="width:{{ data.bar_width }}%"></div>
+</div>
+</div>
+
+<!-- Decision -->
+<div class="card">
+<div class="title">Decision Reason</div>
+{{ data.reason }}
+</div>
+
+<!-- Storage -->
+<div class="card">
+<div class="title">Storage</div>
+Space: {{ data.space }} <br>
+Complexity: {{ data.space_label }}
+</div>
+
+</div>
+
+<!-- HISTORY -->
+<div class="history">
+<h3>📜 History</h3>
+
+<form method="post" action="/clear_history">
+<button>Clear</button>
+</form>
+
+{% for item in history %}
+<div class="card">
+<b>{{ item.algorithm }}</b> → {{ item.plain_text }} <br>
+⏱ {{ item.time_taken }} sec | 🕒 {{ item.time }}
+</div>
+{% endfor %}
+
+{% if not history %}
+<div class="card">No history yet</div>
+{% endif %}
+
+</div>
+
+<div class="footer">
+Adaptive Secure Communication System
+</div>
+
+</div>
+
+<script>
+function copyText() {
+    var text = document.getElementById("plainText").innerText;
+    navigator.clipboard.writeText(text);
+    alert("Copied!");
+}
+</script>
+
+</body>
+</html>
